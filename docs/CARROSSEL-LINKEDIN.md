@@ -35,7 +35,7 @@
 
 - Link do repositório no último slide, no primeiro comentário e na seção Destaques do perfil: estudos divergem sobre se o link no comentário evita a perda de alcance (veja `REFERENCIAS.md`).
 - Fonte mínima de 24 pt no corpo (slides com 4:5, 1080×1350); uma ideia por slide.
-- O arquivo `carrossel/carrossel-linkedin.pptx` segue este roteiro (tema escuro, 12 slides). Exporte como PDF para postar.
+- **Arquivo para postar:** `carrossel/carrossel-linkedin.pdf` (12 páginas, 4:5, conferido slide por slide). O `.pptx` ao lado é uma versão editável do mesmo conteúdo, com pequenas diferenças de layout. `gerar-pdf.js` gera o HTML que o Edge exporta em PDF.
 - Teste: se o carrossel render pouco, repita o conteúdo em texto puro e compare as estatísticas.
 
 ## Checklist antes de publicar
