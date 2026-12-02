@@ -1,0 +1,30 @@
+# Referências
+
+Cada linha diz **o que a fonte realmente afirma** (conferido na leitura em 2026-12-02) e **onde o playbook usa**.
+Onde a fonte **não** trata de um ponto, está escrito. Os limites numéricos do hook (200 linhas, 8/35/40/90 KB) são
+**heurísticas deste playbook**, não vêm destas fontes.
+
+## Lidas na íntegra
+| Fonte | O que diz | Onde usamos |
+|---|---|---|
+| [InfoQ — AGENTS.md (2025-08)](https://infoq.com/news/2025/08/agents-md/) | AGENTS.md é um formato aberto, complementar ao README, com instruções para agentes (setup, testes, estilo, PR); em monorepos, arquivos aninhados e o agente lê o mais próximo; a matéria registra ceticismo e a necessidade de supervisão humana. **Não trata** de tamanho, compactação, handoff, ADR. | Nome e papel do `AGENTS.md`; aprovação humana |
+| [coder/agents.md (GitHub)](https://github.com/coder/agents.md) | "Um README para agentes"; exemplo mínimo com dicas de ambiente, testes e PR. **Não trata** de tamanho, roteamento, handoff, ADR. | Idem |
+| [Anthropic — Effective context engineering](https://anthropic.com/engineering/effective-context-engineering-for-ai-agents) | Contexto é recurso finito ("orçamento de atenção", *context rot*); buscar o menor conjunto de tokens de alto sinal; compactação (resumir a conversa preservando decisões e pendências), anotações estruturadas fora da janela (ex.: NOTES.md), sub-agentes, busca *just-in-time*; cita que o CLAUDE.md é carregado no início. **Não dá** limite numérico de tamanho, nem ADR/spec-driven. | Princípio da `/limpeza`; HANDOFF como memória fora da janela |
+| [Anthropic — Effective harnesses for long-running agents](https://anthropic.com/engineering/effective-harnesses-for-long-running-agents) | Agentes de longa duração trabalham em sessões sem memória; solução: agente inicializador (script de init, arquivo de progresso, commit inicial) e agentes que avançam **uma feature por sessão**, deixam o código limpo e registram o progresso; lista de features em JSON com campo `passes`. **Não trata** de tamanho de CLAUDE.md nem ADR. | `/handoff` e `/tarefa` (uma tarefa, estado gravado em arquivo) |
+| [GitHub Spec Kit (docs)](https://github.github.com/spec-kit/) | Desenvolvimento orientado por especificação em fases (Specify, Plan, Tasks, Implement, Converge), cada uma gerando um artefato Markdown que alimenta a próxima; correção de bug e avaliação de ideias como entradas independentes; muitos agentes suportados. **Não trata** de tamanho de contexto nem de ADR. | Especificação e TASKS; ver `COMO-SE-DIFERENCIA.md` |
+| [GitHub Blog — Spec-driven development (2025-09)](https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/) | A especificação como fonte da verdade "viva"; humano revisa e o agente gera os artefatos; separa o "o quê" (estável) do "como" (flexível). **Não trata** de tamanho de contexto, handoff, ADR. (O link redirecionou para `blog.github.com` na leitura.) | Idem |
+| [Cline — Memory Bank](https://docs.cline.bot/best-practices/memory-bank) | Arquivos Markdown em `memory-bank/` (projectbrief, productContext, activeContext, systemPatterns, techContext, progress) que o agente **lê todos** no início, porque a memória reseta; sugere "update memory bank" e nova conversa para gerir a janela. **Não trata** de limite de tamanho nem de leitura seletiva. | Antecedente direto do HANDOFF/IA/MODULOS; nós **roteamos** em vez de ler tudo |
+| [DEV — A two-layer documentation pattern (demandt)](https://dev.to/demandt/a-two-layer-documentation-pattern-for-ai-coding-agents-4k32) | CLAUDE.md curto (abaixo de ~300 linhas; uma versão de referência com menos de 60) + pasta de docs lida sob demanda; **tabela de roteamento** com gatilhos escritos como descrição de tarefa; referências `arquivo:linha` em vez de copiar código; revisão trimestral da tabela; regras de estilo por hook, fora do CLAUDE.md. **Não trata** de compactação, handoff, ADR. | Tabela de roteamento no `AGENTS.md`; revisão a cada ~3 meses |
+
+## Confirmadas só por resumo de busca (não li a página inteira)
+| Fonte | O que o resumo diz | Cautela |
+|---|---|---|
+| [O'Reilly Radar — Coding agents love decision records](https://oreilly.com/radar/coding-agents-love-decision-records/) (Duncan Davidson; original em [duncandavidson.com](https://duncandavidson.com/agents-love-decisions)) | Registros de decisão dão contexto durável a agentes, desde que curtos; agente pode insistir em decisão obsoleta já aceita; ao "atualizar", agentes tendem a acumular deliberação; remédio: manter sucinto, guardar só o texto vigente e deixar o histórico para o Git; ADR aceita é vinculante, proposta é só contexto. | A página deu 403 na leitura direta; confira o texto antes de citar trechos. Usado em `0000-modelo.md` e na `/limpeza` (ADR: só o texto vigente) |
+| [MADR](https://adr.github.io/madr) | Modelo de ADR em Markdown, com versão completa e mínima. | Licença não confirmada por mim; leia o `LICENSE` do projeto antes de copiar o modelo deles (o nosso é próprio e mais curto) |
+| Guias sobre CLAUDE.md curto ([DataCamp](https://www.datacamp.com/tutorial/writing-the-best-claude-md), [DEV](https://dev.to/iggredible/your-claudemd-is-probably-too-long-17bi)) | Mantenha curto (alvo citado: menos de ~200 linhas), aponte para docs em vez de colar, evite regras que o linter já impõe, não abuse de ênfase, tarefa específica vira skill carregada sob demanda. | São blogs secundários; a cifra de "~150-200 instruções" vem de uma estimativa de terceiros repetida entre eles. Trate como indício, não como norma |
+
+## Como isso virou regra no playbook
+- `AGENTS.md` curto + tabela de roteamento → demandt, Anthropic (contexto finito).
+- Doc grande demais é sintoma: o hook mede e a `/limpeza` age → heurística própria, apoiada no princípio da Anthropic.
+- HANDOFF reescrito, não acumulado → Anthropic (harnesses) + ADR "só texto vigente" (O'Reilly, via resumo).
+- Lacuna a conferir: não encontrei medição pública que comprove os limites numéricos; os nossos são ajustáveis.
